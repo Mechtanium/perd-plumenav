@@ -6,6 +6,7 @@ import dataclasses
 import math
 import time
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -41,6 +42,9 @@ class MissionConfig:
     record: bool = False
     snapshot_every: float = 10.0  # s between recorded particle snapshots
     max_time: float | None = None  # override the profile's flight budget
+    # Seed of the estimator and planner streams. None keeps the streams of the scenario seed, as in the
+    # published benchmark. Another value flies the same world with other particles and planner draws.
+    run_seed: int | None = None
 
 
 @dataclass
@@ -115,7 +119,13 @@ def build_world(scenario: Scenario, cfg: MissionConfig, rng: np.random.Generator
     return wind, plume
 
 
-def run_mission(scenario: Scenario, strategy: str, cfg: MissionConfig | None = None) -> MissionResult:
+def run_mission(
+    scenario: Scenario,
+    strategy: str,
+    cfg: MissionConfig | None = None,
+    progress: Callable[..., None] | None = None,
+) -> MissionResult:
+    """Fly one mission. ``progress(t, position, reading, posterior, estimator)`` is called after each update."""
     cfg = cfg or MissionConfig()
     wall0 = time.perf_counter()
     prof = scenario.profile
@@ -124,6 +134,9 @@ def run_mission(scenario: Scenario, strategy: str, cfg: MissionConfig | None = N
     truth_rng, sensor_rng, est_rng, plan_rng = (
         np.random.default_rng(s) for s in np.random.SeedSequence(scenario.seed).spawn(4)
     )
+    if cfg.run_seed is not None:
+        streams = np.random.SeedSequence([scenario.seed, cfg.run_seed]).spawn(2)
+        est_rng, plan_rng = (np.random.default_rng(s) for s in streams)
     wind, plume = build_world(scenario, cfg, truth_rng)
     anemometer = Anemometer(cfg.anemometer, sensor_rng)
     sensor = MethaneSensor(cfg.sensor, sensor_rng)
@@ -222,6 +235,8 @@ def run_mission(scenario: Scenario, strategy: str, cfg: MissionConfig | None = N
             if converged_count >= cfg.hold_updates and t_converged is None:
                 t_converged = t
                 converged = True
+            if progress is not None:
+                progress(t, pbar, zbar, post, estimator)
             if trace is not None:
                 trace["traj"].append((t, x, y, z))
                 trace["meas"].append((t, *pbar, zbar))

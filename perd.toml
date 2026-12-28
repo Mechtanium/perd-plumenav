@@ -1,0 +1,17 @@
+# PERD's build and Store settings for this workflow.
+# Guide: https://perd.app/docs/workflows/publishing/#compute-class-perdtoml
+
+[compute]
+# small is 2 vCPU and 8 GiB. Measured on two cores, the main operation,
+# simulate_mission, takes 4 s for the infotaxis example (seed 1025) and 9 s
+# for a fixed-wing mission that flies its whole 30 min budget. The default
+# benchmark of 10 infotaxis missions takes 38 s, and the worker peaks near
+# 200 MB. The method is numpy alone and needs no GPU and no disk.
+class = "small"
+
+[workflow]
+summary = "Locate a methane leak and estimate its rate from a drone, with Bayesian source term estimation, information-driven flight planning, a plume simulator and the benchmark of the original against a lawnmower survey and a mass balance curtain."
+tags = ["methane", "emissions", "leak-detection", "uav", "drone", "particle-filter", "infotaxis", "bayesian", "simulation"]
+category = "HSE"
+license = "MIT"
+homepage = "https://github.com/Mechtanium/perd-plumenav"

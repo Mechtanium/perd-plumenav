@@ -34,3 +34,13 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+# The files of the PERD workflow keep docstrings and messages on single lines.
+"{workflow,page,leak_finder}.py" = ["E501"]
+# user_files.py and the checks of PERD are copied unchanged from other projects.
+"user_files.py" = ["E501", "B905"]
+"tools/*.py" = ["E501"]
+"experiments/perd_offline_logs.py" = ["E501"]
+"tests/test_{leak_finder,workflow,user_files}.py" = ["E501"]
+"tests/test_perd_checks.py" = ["E501", "I001"]

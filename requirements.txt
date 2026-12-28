@@ -1,0 +1,6 @@
+# The workflow's own Python dependencies. The build installs perd-worker
+# itself, so it is not listed here. PlumeNav needs numpy alone, and matplotlib
+# draws the map of a mission.
+numpy==2.4.1
+matplotlib==3.11.2
+pillow==13.0.0
